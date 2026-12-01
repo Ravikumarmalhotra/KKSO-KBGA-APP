@@ -39,65 +39,63 @@
 <body>
 <!-- ===== LOGIN PAGE ===== -->
 <div class="login-page" id="loginPage">
-<div class="login-card">
-<h1>🔐 KKSO-KBGA</h1>
-<h3>Enter your credentials to continue</h3>
-<input type="text" class="login-input" id="loginUser" placeholder="👤 User ID" autocomplete="off">
-<input type="password" class="login-input" id="loginPass" placeholder="🔑 Password">
-<button class="login-btn" onclick="handleLogin()">LOGIN</button>
-<div class="login-error" id="loginError"></div>
-</div>
+ <div class="login-shell">
+  <section class="login-intro" aria-label="KKSO-KBGA workspace">
+   <div class="brand-lockup"><span class="brand-mark">K<span>.</span></span><div><strong>KKSO–KBGA</strong><small>DATA WORKSPACE</small></div></div>
+   <div class="intro-copy"><div class="eyebrow"><span class="status-dot"></span> YOUR DATA, IN ONE PLACE</div>
+    <h1>A clearer view of<br><span>your work.</span></h1><p>Your workspace for operational data, entries, and tools—organized and easy to access.</p>
+    <div class="intro-features"><div><span>01</span> View information</div><div><span>02</span> Manage entries</div><div><span>03</span> Explore tools</div></div>
+   </div><div class="intro-footer"><span>KKSO–KBGA DATA SYSTEM</span><span>BUILT FOR YOUR WORKDAY ↗</span></div>
+  </section>
+  <section class="login-side"><div class="login-side-top">WELCOME BACK <span class="status-dot"></span></div>
+   <form class="login-card" onsubmit="event.preventDefault();handleLogin()">
+    <div class="login-icon" aria-hidden="true">↗</div><div class="login-kicker">YOUR WORKSPACE</div>
+    <h2>Sign in to continue<span>.</span></h2><p class="login-description">Access your data, entries, and tools in one place.</p>
+    <label for="loginUser">User ID</label><input type="text" class="login-input" id="loginUser" placeholder="Enter your user ID" autocomplete="username" required>
+    <label for="loginPass">Password</label><input type="password" class="login-input" id="loginPass" placeholder="Enter your password" autocomplete="current-password" required>
+    <button class="login-btn" type="submit">Sign in <span aria-hidden="true">→</span></button><div class="login-error" id="loginError" role="alert"></div>
+    <p class="login-help">Need help signing in? <strong>Contact your administrator.</strong></p>
+   </form><div class="login-side-footer"><span>KKSO–KBGA DATA</span><span>© SSE/M/KKSO</span></div>
+  </section>
+ </div>
 </div>
 
 <!-- ===== MAIN APP ===== -->
 <div class="page" id="appPage">
-<div class="header-strip">
-<div class="h11"></div>
-<div class="h12"></div>
-<div class="h13"></div>
+<div class="app-topline">
+ <div class="app-brand"><span class="brand-mark">K<span>.</span></span><div><strong>KKSO–KBGA</strong><small>DATA WORKSPACE</small></div></div>
+ <div class="user-bar" id="userBar">
+  <div class="clock-widget"><span class="dot"></span><span class="day">-</span><span class="date">-</span><span class="time">-</span></div>
+  <div class="user-info"><div class="user-avatar" id="userAvatar">?</div><div class="user-details"><span class="user-name" id="userName">-</span><span class="user-level" id="userLevel">-</span></div>
+   <button class="pwd-btn" onclick="openPasswordModal()" title="Change Password" aria-label="Change password">⚿</button><button class="refresh-btn" onclick="location.reload()" title="Refresh" aria-label="Refresh page">↻</button><button class="logout-btn" onclick="handleLogout()">Sign out ↗</button>
+  </div>
+ </div>
 </div>
-
-<div class="user-bar" id="userBar">
-<div class="clock-widget"><span class="dot"></span><span class="day">-</span><span class="date">-</span><span class="time">-</span></div>
-<div class="user-info">
-<div class="user-avatar" id="userAvatar">?</div>
-<div class="user-details"><span class="user-name" id="userName">-</span><span class="user-level" id="userLevel">-</span></div>
-<button class="pwd-btn" onclick="openPasswordModal()" title="Change Password">🔑</button>
-<button class="refresh-btn" onclick="location.reload()" title="Refresh">🔄</button>
-<button class="logout-btn" onclick="handleLogout()">LOGOUT</button>
-</div>
-</div>
-
-<div class="title-card">
-<h1>KKSO-KBGA DATA</h1>
-<h2 id="titleLevel">A Cloud Based Data System</h2>
-<h3 id="versionText">© Created by SSE/M/KKSO </h3>
-</div>
-<!-- MODE TOGGLE — 4 tabs now including More -->
-<div class="mode-toggle">
-<button class="mode-btn active" onclick="switchMode('view')" id="viewBtn">📋 View Data</button>
-<button class="mode-btn" onclick="switchMode('entry')" id="entryBtn">✏️ Entry Data</button>
-<button class="mode-btn" onclick="switchMode('mydata')" id="mydataBtn">👤 My Data</button>
-<button class="mode-btn" onclick="switchMode('more')" id="moreBtn">📦 More</button>
-</div>
+<div class="title-card"><div class="title-content"><div class="title-kicker"><span class="status-dot"></span> YOUR WORKSPACE</div><h1>Good to have you here<span>.</span></h1><h2 id="titleLevel">A Cloud Based Data System</h2><h3 id="versionText">© Created by SSE/M/KKSO</h3></div><div class="hero-art" aria-hidden="true"><span></span><span></span><span></span><i>DATA<br>IN MOTION ↗</i></div></div>
+<div class="workspace-heading"><div><span class="section-eyebrow">THE WORKSPACE</span><h2>Everything you need<span>.</span></h2></div><p>Choose where you’d like to go</p></div>
+<nav class="mode-toggle" aria-label="Workspace sections">
+<button class="mode-btn active" onclick="switchMode('view')" id="viewBtn"><span class="mode-icon">▤</span><span><strong>View Data</strong><small>Explore information</small></span><span class="mode-arrow">↗</span></button>
+<button class="mode-btn" onclick="switchMode('entry')" id="entryBtn"><span class="mode-icon">✎</span><span><strong>Entry Data</strong><small>Create an entry</small></span><span class="mode-arrow">↗</span></button>
+<button class="mode-btn" onclick="switchMode('mydata')" id="mydataBtn"><span class="mode-icon">◷</span><span><strong>My Data</strong><small>Entries & inbox</small></span><span class="mode-arrow">↗</span></button>
+<button class="mode-btn" onclick="switchMode('more')" id="moreBtn"><span class="mode-icon">⊞</span><span><strong>More</strong><small>Apps & tools</small></span><span class="mode-arrow">↗</span></button>
+</nav>
 
 <!-- VIEW MODE -->
 <div id="viewSection">
-<div class="panel">
-<div class="panel-title">📋 Data Viewer</div>
-<div class="form-group"><label>SUBJECT</label><div class="select-wrapper"><select id="viewSubject" class="colorful-select g1"><option value="">-- Select Subject --</option></select></div></div>
-<div id="viewSubSubjectGroup" class="form-group" style="display:none"><label>SUB-SUBJECT</label><div class="select-wrapper"><select id="viewSubSubject" class="colorful-select g2"><option value="">-- Select Sub-Subject --</option></select></div></div>
-<div id="viewDropdowns"></div>
+<div class="panel view-panel"><div class="view-panel-main"><div class="panel-heading"><div><span class="section-eyebrow">EXPLORE YOUR DATA</span><div class="panel-title">Data viewer<span>.</span></div><p>Choose a subject to find the information you need.</p></div><span class="panel-symbol" aria-hidden="true">▤</span></div>
+<div class="form-group"><label for="viewSubject">Subject</label><div class="select-wrapper"><select id="viewSubject" class="colorful-select g1"><option value="">-- Select Subject --</option></select></div></div>
+<div id="viewSubSubjectGroup" class="form-group" style="display:none"><label for="viewSubSubject">Sub-Subject</label><div class="select-wrapper"><select id="viewSubSubject" class="colorful-select g2"><option value="">-- Select Sub-Subject --</option></select></div></div>
+<div id="viewDropdowns"></div></div><aside class="view-guide"><span class="guide-icon" aria-hidden="true">✳</span><span class="section-eyebrow">QUICK GUIDE</span><h3>Find what matters.</h3><p>Start with a subject, then use the filters to narrow down your results.</p><div class="guide-divider"></div><span class="guide-note"><span class="status-dot"></span> Ready when you are</span></aside>
 </div>
-<div id="viewOutput"></div>
+<div id="viewOutput" aria-live="polite"></div>
 </div>
 
 <!-- ENTRY MODE -->
 <div id="entrySection" style="display:none">
 <div class="panel">
-<div class="panel-title">✏️ Data Entry Form</div>
-<div class="form-group"><label>SUBJECT</label><div class="select-wrapper"><select id="entrySubject" class="colorful-select g1"><option value="">-- Select Subject --</option></select></div></div>
-<div id="entrySubSubjectGroup" class="form-group" style="display:none"><label>SUB-SUBJECT</label><div class="select-wrapper"><select id="entrySubSubject" class="colorful-select g2"><option value="">-- Select Sub-Subject --</option></select></div></div>
+<div class="panel-heading"><div><span class="section-eyebrow">ADD INFORMATION</span><div class="panel-title">Data entry<span>.</span></div><p>Select a subject to get started.</p></div><span class="panel-symbol" aria-hidden="true">✎</span></div>
+<div class="form-group"><label for="entrySubject">Subject</label><div class="select-wrapper"><select id="entrySubject" class="colorful-select g1"><option value="">-- Select Subject --</option></select></div></div>
+<div id="entrySubSubjectGroup" class="form-group" style="display:none"><label for="entrySubSubject">Sub-Subject</label><div class="select-wrapper"><select id="entrySubSubject" class="colorful-select g2"><option value="">-- Select Sub-Subject --</option></select></div></div>
 
 <!-- ✅ NEW: HTML Embed container for Entry Data -->
 <div id="entryHtmlEmbedSection" class="entry-embed-wrapper">
@@ -142,7 +140,7 @@
 <div class="stat-card"><div class="stat-icon">📆</div><div class="stat-num" id="statWeek">0</div><div class="stat-label">This Week</div></div>
 <div class="stat-card"><div class="stat-icon">🗓️</div><div class="stat-num" id="statMonth">0</div><div class="stat-label">This Month</div></div>-->
 </div>
-<div class="form-group"><label>Filter by Subject</label><div class="select-wrapper"><select id="mySubjectFilter" class="colorful-select g3"><option value="">-- All Entries --</option></select></div></div>
+<div class="form-group"><label for="mySubjectFilter">Filter By Subject</label><div class="select-wrapper"><select id="mySubjectFilter" class="colorful-select g3"><option value="">-- All Entries --</option></select></div></div>
 <button class="submit-btn" onclick="loadMyData()" style="margin-bottom:10px;width:100%">🔄 Refresh Data</button>
 <button class="clear-btn" onclick="exportPDF()" style="margin-bottom:10px;width:100%;background:linear-gradient(135deg,#f59e0b,#d97706)">📄 Export PDF</button>
 <div id="myEntriesTable"></div>
@@ -179,7 +177,7 @@
 <!-- PASSWORD MODAL -->
 <div class="modal-overlay" id="pwdModal">
 <div class="modal-card" style="position:relative">
-<button class="modal-close" onclick="closePasswordModal()">✕</button>
+<button class="modal-close" onclick="closePasswordModal()" aria-label="Close password dialog">✕</button>
 <h2>🔑 Change Password</h2>
 <input type="password" class="login-input" id="pwdCurrent" placeholder="Current Password">
 <input type="password" class="login-input" id="pwdNew" placeholder="New Password (min 4 chars)">
