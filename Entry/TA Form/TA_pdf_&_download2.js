@@ -1,4 +1,4 @@
-// ===================== taPdf.js (PRINT-BASED — no libraries, no hanging, no blocked downloads) =====================
+//  ===================== taPdf.js (PRINT-BASED — no libraries, no hanging, no blocked downloads) =====================
 
 // ---------- date/time helpers ----------
 function taParseDMY(dateStr) {
