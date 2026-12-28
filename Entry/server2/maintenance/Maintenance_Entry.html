@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Maintenance_Entry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="../../Entry/server2/Mapping_Maint_&_Failure.js"></script>
+<style>
+  :root{
+    --primary:#4f46e5;
+    --primary-dark:#3730a3;
+    --secondary:#06b6d4;
+    --success:#10b981;
+    --success-dark:#059669;
+    --danger:#ef4444;
+    --danger-dark:#dc2626;
+    --warning:#f59e0b;
+    --bg:#eef1f8;
+    --card-bg:#ffffff;
+    --text-main:#1e293b;
+    --text-muted:#64748b;
+    --border:#e2e8f0;
+    --radius:16px;
+    --radius-sm:10px;
+    --shadow-sm:0 1px 4px rgba(15,23,42,0.06);
+    --shadow-md:0 6px 18px rgba(15,23,42,0.08);
+    --shadow-lg:0 14px 34px rgba(15,23,42,0.14);
+  }
+  *{ box-sizing:border-box; }
+  body{
+    font-family:'Poppins', sans-serif;
+    background:var(--bg);
+    margin:0;
+    color:var(--text-main);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .appHeader{
+    position:sticky; top:0; z-index:200;
+    background:linear-gradient(135deg, var(--primary), var(--secondary));
+    box-shadow:var(--shadow-md);
+    padding:12px 16px;
+  }
+  .appHeaderInner{
+    max-width:480px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .appTitle{ color:#fff; font-weight:700; font-size:1rem; display:flex; align-items:center; gap:5px; }
+  .lockToggleWrap{ display:flex; align-items:center; gap:8px; }
+  .lockLabel{ color:#fff; font-size:0.78rem; font-weight:600; white-space:nowrap; }
+  .switch{ position:relative; display:inline-block; width:48px; height:26px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{
+    position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0;
+    background-color:rgba(255,255,255,0.35);
+    transition:.3s; border-radius:34px;
+  }
+  .slider:before{
+    position:absolute; content:""; height:20px; width:20px; left:3px; bottom:3px;
+    background-color:#fff; transition:.3s; border-radius:50%;
+    box-shadow:0 2px 5px rgba(0,0,0,0.25);
+  }
+  input:checked + .slider{ background-color:#10b981; }
+  input:checked + .slider:before{ transform:translateX(22px); }
+  .page{
+    max-width:480px;
+    margin:0 auto;
+    background:transparent;
+    min-height:calc(100vh - 60px);
+    padding:18px 16px 50px;
+    animation: fadeIn .35s ease;
+  }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  .page:not(.active){ display:none; }
+  h1{ font-size:1.3rem; color:var(--primary-dark); text-align:center; margin:4px 0 16px; font-weight:800; }
+  .section{
+    margin-bottom:10px;
+    padding:10px;
+    border-radius:var(--radius);
+    background:var(--card-bg);
+    box-shadow:var(--shadow-sm);
+    border:1px solid var(--border);
+    transition: box-shadow .25s ease;
+  }
+  .section:hover{ box-shadow:var(--shadow-md); }
+  .section > label.title{
+    font-weight:700; display:flex; align-items:center; gap:8px;
+    margin-bottom:12px; color:var(--primary-dark); font-size:1rem;
+  }
+  label.sub{ font-weight:600; display:block; margin:12px 0 6px; color:var(--text-muted); font-size:0.85rem; text-transform:uppercase; letter-spacing:.3px; }
+  .divider{
+    text-align:center; color:#a3adc2; margin:5px 0; font-weight:700;
+    font-size:0.72rem; letter-spacing:1.5px; position:relative;
+  }
+  .divider::before, .divider::after{
+    content:""; position:absolute; top:50%; width:38%; height:1px; background:var(--border);
+  }
+  .divider::before{ left:0; } .divider::after{ right:0; }
+  button{
+    cursor:pointer; border:none; border-radius:var(--radius-sm);
+    padding:13px 18px; font-size:0.95rem; font-weight:600;
+    font-family:inherit; transition:all .2s ease;
+  }
+  button:active{ transform:scale(0.97); }
+  button:disabled{ opacity:0.55; cursor:not-allowed; transform:none !important; }
+  #btnScanQr{
+    background:linear-gradient(135deg,#00b09b,#00897b);
+    color:#fff; width:100%; box-shadow:0 4px 14px rgba(0,137,123,0.35);
+  }
+  #btnScanQr:hover{ box-shadow:0 6px 20px rgba(0,137,123,0.45); transform:translateY(-1px); }
+  #btnGetFormById, #btnGetFormByDropdown{
+    background:linear-gradient(135deg, var(--primary), #6366f1);
+    color:#fff; white-space:nowrap; box-shadow:0 4px 14px rgba(79,70,229,0.35);
+  }
+  #btnGetFormById:hover, #btnGetFormByDropdown:hover{ box-shadow:0 6px 20px rgba(79,70,229,0.45); transform:translateY(-1px); }
+  #btnAddStaff, #btnAddRemark{
+    background:linear-gradient(135deg, var(--success), var(--success-dark));
+    color:#fff; box-shadow:0 4px 12px rgba(16,185,129,0.3);
+  }
+  #btnAddStaff:hover, #btnAddRemark:hover{ box-shadow:0 6px 18px rgba(16,185,129,0.4); transform:translateY(-1px); }
+  .submitBtn{
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+    color:#fff; width:100%; padding:16px; font-size:1.08rem; margin-top:14px;
+    box-shadow:0 6px 18px rgba(239,68,68,0.4); letter-spacing:.3px;
+  }
+  .submitBtn:hover{ box-shadow:0 8px 24px rgba(239,68,68,0.5); transform:translateY(-1px); }
+  .backBtn{
+    background:#fff; color:var(--text-muted); width:100%; padding:13px; margin-top:10px;
+    border:1.5px solid var(--border);
+  }
+  .backBtn:hover{ background:#f8fafc; border-color:#cbd5e1; }
+  .clearFieldsBtn{
+    background:#fff7ed; color:#b45309; border:1.5px solid #fdba74;
+    padding:8px 14px; font-size:0.82rem; font-weight:600; white-space:nowrap;
+  }
+  .clearFieldsBtn:hover{ background:#ffedd5; }
+  .row{ display:flex; gap:8px; }
+  input[type=text], input[type=date], select, textarea{
+    width:100%;
+    padding:12px 13px;
+    font-size:0.96rem;
+    font-family:inherit;
+    border:1.5px solid var(--border);
+    border-radius:var(--radius-sm);
+    margin-bottom:6px;
+    background:#fbfcfe;
+    color:var(--text-main);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  input[type=text]:focus, input[type=date]:focus, select:focus, textarea:focus{
+    outline:none; border-color:var(--primary); background:#fff;
+    box-shadow:0 0 0 3px rgba(79,70,229,0.15);
+  }
+  select:disabled{ background:#f1f5f9; color:#94a3b8; cursor:not-allowed; }
+  input.invalid, select.invalid, textarea.invalid{
+    border-color:var(--danger) !important;
+    background:#fff1f1 !important;
+    box-shadow:0 0 0 3px rgba(239,68,68,0.12) !important;
+  }
+  #assetIdInput{ flex:1; }
+  .error{ color:var(--danger); font-size:0.82rem; margin-top:2px; min-height:16px; font-weight:500; }
+  .infoBox{
+    background:linear-gradient(135deg,#eef2ff,#e0f2fe);
+    padding:16px; border-radius:var(--radius);
+    margin-bottom:14px; border:1px solid #dbeafe;
+  }
+  .infoRow{ display:flex; justify-content:space-between; padding:4px 0; font-size:0.9rem; gap:8px; }
+  .infoRow span.k{ color:var(--text-muted); font-weight:500; }
+  .infoRow span.v{ font-weight:700; text-align:right; color:var(--primary-dark); }
+  hr.sep{ border:none; border-top:2px dashed #cbd5e1; margin:16px 0; }
+  .lockBanner{
+    display:none;
+    background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+    border:1.5px solid #6ee7b7;
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+    margin-bottom:16px;
+    font-size:0.85rem;
+    color:#065f46;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .lockBanner.show{ display:flex; }
+  .lockBanner b{ display:block; margin-bottom:2px; }
+  .lockBanner span{ line-height:1.4; }
+  .formGroup{ margin-bottom:5px; }
+  .formGroup > label{ font-weight:700; display:block; margin-bottom:5px; color:var(--primary-dark); font-size:0.8rem; }
+  .fieldErr{ color:var(--danger); font-size:0.78rem; margin-top:-2px; margin-bottom:6px; min-height:14px; font-weight:500; }
+  .staffRow, .remarkRow{ display:flex; gap:8px; align-items:flex-start; margin-bottom:9px; }
+  .staffRow select{ flex:1; margin-bottom:0; }
+  .remarkRow textarea{ flex:1; resize:vertical; font-size:1rem; line-height:1.5; font-family:inherit; }
+  .remarkText.readonlyRemark{
+    background:#eef2f7; color:#334155; cursor:not-allowed; min-height:28px; font-weight:600;
+    border-style:dashed;
+  }
+  .remarkText.addedRemark{
+    min-height:150px; font-size:1.05rem; font-weight:600; color:#111;
+  }
+  .delBtn{
+    background:linear-gradient(135deg,#f87171,#ef4444);
+    color:#fff; padding:11px 14px; font-size:1.05rem;
+    align-self:flex-start; line-height:1;
+    box-shadow:0 3px 10px rgba(239,68,68,0.3);
+  }
+  .delBtn:hover{ box-shadow:0 5px 14px rgba(239,68,68,0.4); }
+  #submitStatus{
+    text-align:center; margin-top:14px; font-weight:700; min-height:24px;
+    padding:10px; border-radius:var(--radius-sm); font-size:0.92rem;
+  }
+  #submitStatus.ok{ background:#dcfce7; color:#166534; }
+  #submitStatus.err{ background:#fee2e2; color:#991b1b; }
+  #submitStatus.loading{ background:#e0f2fe; color:#075985; }
+  #qrReaderContainer{ margin-top:12px; text-align:center; }
+  #qrVideo{ width:100%; border-radius:var(--radius-sm); background:#000; box-shadow:var(--shadow-md); }
+  #btnCancelScan{ margin-top:10px; background:#f1f5f9; color:var(--text-muted); width:100%; border:1.5px solid var(--border); }
+  #btnCancelScan:hover{ background:#e2e8f0; }
+  #qrResult{ text-align:center; font-size:0.85rem; color:#00695c; margin-top:8px; font-weight:600; }
+  #qrHint{ text-align:center; font-size:0.75rem; color:#94a3b8; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div class="appHeader">
+  <div class="appHeaderInner">
+    <div class="appTitle">🛠️ Maintenance Logger</div>
+    <div class="lockToggleWrap">
+      <span class="lockLabel" id="lockLabelText">🔓 Unlocked</span>
+      <label class="switch">
+        <input type="checkbox" id="lockToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<div id="entryPage" class="page active">
+  <h1>Maintenance Entry Page</h1>
+
+  <div class="lockBanner" id="entryLockBanner">
+    <div><b>🔒 Lock Mode Active</b></div>
+    <button type="button" class="clearFieldsBtn" id="btnClearEntrySelections">↺ Clear All</button>
+  </div>
+
+  <div class="section">
+    <label class="title">📷 By Scan QR Code</label>
+    <button id="btnScanQr" type="button">Scan QR</button>
+    <div id="qrReaderContainer" style="display:none;">
+      <video id="qrVideo" playsinline autoplay muted></video>
+      <canvas id="qrCanvas" style="display:none;"></canvas>
+      <button id="btnCancelScan" type="button">Cancel</button>
+    </div>
+    <div id="qrResult"></div>
+    <div id="qrError" class="error"></div>
+    <div id="qrHint">Camera requires HTTPS (or localhost) and permission access.</div>
+  </div>
+
+  <div class="divider">OR</div>
+
+  <div class="section">
+    <label class="title">🔢 By Asset Id</label>
+    <div class="row">
+      <input type="text" id="assetIdInput" maxlength="9" placeholder="Enter 9-digit Asset Id" inputmode="numeric">
+      <button id="btnGetFormById" type="button">Get Form</button>
+    </div>
+    <div id="assetIdError" class="error"></div>
+  </div>
+
+  <div class="divider">OR</div>
+
+  <div class="section">
+    <label class="title">📋 By Dropdown Selection</label>
+
+    <label class="sub">Station</label>
+    <select id="ddStation"><option value="">Select Station</option></select>
+
+    <label class="sub">Group</label>
+    <select id="ddGroup" disabled><option value="">Select Group</option></select>
+
+    <label class="sub">Sub-Group</label>
+    <select id="ddSubGroup" disabled><option value="">Select Sub-Group</option></select>
+
+    <label class="sub">Equipment Name</label>
+    <select id="ddEquipment" disabled><option value="">Select Equipment</option></select>
+
+    <button id="btnGetFormByDropdown" type="button" style="width:100%; margin-top:12px;">Get Form</button>
+    <div id="dropdownError" class="error"></div>
+  </div>
+</div>
+
+<div id="formPage" class="page">
+  <h1>Maintenance Entry Form</h1>
+
+  <div class="lockBanner" id="lockBanner">
+    <div>
+      <b id="lockBannerTitle">🔒 Lock Mode Active</b>
+      <span id="lockBannerText">Fields auto-filled from previous entry. Review & Submit.</span>
+    </div>
+    <button type="button" class="clearFieldsBtn" id="btnClearFields">↺ Clear Fields</button>
+  </div>
+
+  <div class="infoBox">
+    <div class="infoRow"><span class="k">Asset Id:</span><span class="v" id="infoAssetId">-</span></div>
+    <div class="infoRow"><span class="k">Station:</span><span class="v" id="infoStation">-</span></div>
+    <div class="infoRow"><span class="k">Group:</span><span class="v" id="infoGroup">-</span></div>
+    <div class="infoRow"><span class="k">Sub-Group:</span><span class="v" id="infoSubGroup">-</span></div>
+    <div class="infoRow"><span class="k">Equipment Name:</span><span class="v" id="infoEquipment">-</span></div>
+    <div class="infoRow"><span class="k">Type Of Maintenance:</span><span class="v" id="infoMaintenanceType">-</span></div>
+  </div>
+  <hr class="sep">
+
+  <div class="formGroup">
+    <label>Date Of Maintenance *</label>
+    <input type="date" id="dateOfMaintenance">
+    <div class="fieldErr" id="dateErr"></div>
+  </div>
+
+  <div class="formGroup">
+    <label>Type Of Maintenance *</label>
+    <select id="typeOfMaintenance">
+      <option value="">Select Type</option>
+    </select>
+    <div class="fieldErr" id="typeErr"></div>
+  </div>
+
+  <div class="formGroup">
+    <label>Attended By *</label>
+    <div id="attendedByContainer"></div>
+    <button id="btnAddStaff" type="button">+ Add More</button>
+    <div class="fieldErr" id="staffErr"></div>
+  </div>
+
+  <div class="formGroup">
+    <label>Remarks *</label>
+    <div id="remarksContainer"></div>
+    <button id="btnAddRemark" type="button">+ Add More</button>
+    <div class="fieldErr" id="remarksErr"></div>
+  </div>
+
+  <div id="formError" class="error" style="text-align:center;"></div>
+  <button id="btnSubmit" class="submitBtn" type="button">Submit</button>
+  <button id="btnBack" class="backBtn" type="button">← Back</button>
+  <div id="submitStatus"></div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+============================================================ */
+const CONFIG = {
+  WORKER_URL: "https://app.powersupplyorange.workers.dev"
+};
+
+function getUrlParam(name) {
+  const params = new URLSearchParams(window.location.search);
+  return params.get(name) || '';
+}
+
+const loggedInUser = getUrlParam('user');
+const loggedInLevel = getUrlParam('level');
+const parentSheet = getUrlParam('sheet');
+
+function getCurrentstamp() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB');
+  const timeStr = now.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+  return `${dateStr}, ${timeStr}`;
+}
+ 
+/* ============================================================
+   ASSET ID DECODE / VALIDATE
+============================================================ */
+function decodeAssetId(id) {
+  const stationCode = id.slice(0,3);
+  const groupCode = id.slice(3,5);
+  const subGroupCode = id.slice(5,7);
+  const equipCode = id.slice(7,9);
+  return {
+    stationCode, groupCode, subGroupCode, equipCode,
+    station: stationMap[stationCode] || "Unknown",
+    group: (groupMap[groupCode] || "Unknown").replace(/_/g," "),
+    subGroup: (subGroupMap[groupCode] && subGroupMap[groupCode][subGroupCode]) || "Unknown",
+    equipment: (equipmentMap[groupCode] && equipmentMap[groupCode][subGroupCode] &&
+                equipmentMap[groupCode][subGroupCode][equipCode]) || "Unknown"
+  };
+}
+
+function isValidAssetId(id) {
+  if (!/^\d{9}$/.test(id)) return false;
+  const groupCode = id.slice(3,5);
+  const set = validAssetIdsByGroup[groupCode];
+  return set ? set.has(id) : false;
+}
+
+function getValidSubGroupCodes(stationCode, groupCode) {
+  const set = validAssetIdsByGroup[groupCode] || new Set();
+  const prefix = stationCode + groupCode;
+  const result = new Set();
+  set.forEach(id => { if (id.startsWith(prefix)) result.add(id.slice(5,7)); });
+  return result;
+}
+
+function getValidEquipmentCodes(stationCode, groupCode, subGroupCode) {
+  const set = validAssetIdsByGroup[groupCode] || new Set();
+  const prefix = stationCode + groupCode + subGroupCode;
+  const result = new Set();
+  set.forEach(id => { if (id.startsWith(prefix)) result.add(id.slice(7,9)); });
+  return result;
+}
+
+function toDDMMYY(isoDate) {
+  const [y,m,d] = isoDate.split('-');
+  return `${d}-${m}-${y.slice(2)}`;
+}
+
+function markInvalid(el) { el.classList.add('invalid'); }
+function clearInvalid(el) { el.classList.remove('invalid'); }
+
+/* ============================================================
+   GLOBAL STATE + DOM REFERENCES
+============================================================ */
+let lockMode = false;
+let savedFormState = null;
+let currentAssetId = null;
+let currentDecoded = null;
+
+const entryPage = document.getElementById('entryPage');
+const formPage = document.getElementById('formPage');
+
+const lockToggle = document.getElementById('lockToggle');
+const lockLabelText = document.getElementById('lockLabelText');
+const lockBanner = document.getElementById('lockBanner');
+const lockBannerTitle = document.getElementById('lockBannerTitle');
+const lockBannerText = document.getElementById('lockBannerText');
+const btnClearFields = document.getElementById('btnClearFields');
+const entryLockBanner = document.getElementById('entryLockBanner');
+const btnClearEntrySelections = document.getElementById('btnClearEntrySelections');
+
+const ddStation = document.getElementById('ddStation');
+const ddGroup = document.getElementById('ddGroup');
+const ddSubGroup = document.getElementById('ddSubGroup');
+const ddEquipment = document.getElementById('ddEquipment');
+const dropdownError = document.getElementById('dropdownError');
+const assetIdInput = document.getElementById('assetIdInput');
+const assetIdError = document.getElementById('assetIdError');
+
+const dateInput = document.getElementById('dateOfMaintenance');
+const typeSelect = document.getElementById('typeOfMaintenance');
+const dateErr = document.getElementById('dateErr');
+const typeErr = document.getElementById('typeErr');
+
+const attendedByContainer = document.getElementById('attendedByContainer');
+const staffErr = document.getElementById('staffErr');
+const remarksContainer = document.getElementById('remarksContainer');
+const btnAddRemark = document.getElementById('btnAddRemark');
+const remarksErr = document.getElementById('remarksErr');
+
+/* ============================================================
+   TYPE OF MAINTENANCE MAPPING
+============================================================ */
+
+function getMaintenanceTypes(assetId) {
+  const code = String(assetId).slice(3, 7);
+  return typeOfMap[code] || [];
+}
+
+function populateMaintenanceTypes(assetId) {
+  const firstOption = document.createElement('option');
+  firstOption.value = '';
+  firstOption.textContent = 'Select Type';
+  typeSelect.innerHTML = '';
+  typeSelect.appendChild(firstOption);
+
+  const types = getMaintenanceTypes(assetId);
+  types.forEach(type => {
+    const opt = document.createElement('option');
+    opt.value = type;
+    opt.textContent = type;
+    typeSelect.appendChild(opt);
+  });
+}
+
+/* ============================================================
+   LOCK MODE
+============================================================ */
+function clearEntryPageSelections() {
+  assetIdInput.value = '';
+  assetIdError.textContent = '';
+  ddStation.value = ''; ddGroup.value = '';
+  ddGroup.disabled = true;
+  ddSubGroup.innerHTML = '<option value="">Select Sub-Group</option>';
+  ddSubGroup.disabled = true;
+  ddEquipment.innerHTML = '<option value="">Select Equipment</option>';
+  ddEquipment.disabled = true;
+  dropdownError.textContent = '';
+}
+
+function updateEntryLockBanner() {
+  entryLockBanner.classList.toggle('show', lockMode);
+}
+
+btnClearEntrySelections.addEventListener('click', clearEntryPageSelections);
+
+lockToggle.addEventListener('change', () => {
+  lockMode = lockToggle.checked;
+  if (!lockMode) {
+    savedFormState = null;
+    clearEntryPageSelections();
+  }
+  lockLabelText.textContent = lockMode ? '🔒 Locked' : '🔓 Unlocked';
+  updateEntryLockBanner();
+});
+
+btnClearFields.addEventListener('click', () => {
+  savedFormState = null;
+  resetFormFields(true);
+});
+
+function captureFormState() {
+  return {
+    date: dateInput.value,
+    type: typeSelect.value,
+    staff: Array.from(document.querySelectorAll('.staffSelect')).map(s => s.value).filter(v => v),
+    remarks: Array.from(document.querySelectorAll('.remarkText')).map(t => t.value)
+  };
+}
+
+function updateLockBanner() {
+  if (lockMode) {
+    lockBanner.classList.add('show');
+    lockBannerTitle.textContent = '🔒 Lock Mode Active';
+    lockBannerText.textContent = savedFormState
+      ? 'Fields auto-filled from previous entry. Review & Submit.'
+      : 'This is your first entry — future scans will retain these values.';
+  } else {
+    lockBanner.classList.remove('show');
+  }
+}
+
+/* ============================================================
+   DROPDOWN POPULATION (Station / Group / SubGroup / Equipment)
+============================================================ */
+function populateStationDropdown() {
+  ddStation.innerHTML = '<option value="">Select Station</option>';
+  Object.entries(stationMap).forEach(([code,name]) => {
+    const opt = document.createElement('option');
+    opt.value = code; opt.textContent = `${name}`;
+    ddStation.appendChild(opt);
+  });
+}
+
+function populateGroupDropdown() {
+  ddGroup.innerHTML = '<option value="">Select Group</option>';
+  Object.entries(groupMap).forEach(([code,name]) => {
+    const opt = document.createElement('option');
+    opt.value = code; opt.textContent = name.replace(/_/g,' ');
+    ddGroup.appendChild(opt);
+  });
+}
+
+function populateSubGroupDropdown(stationCode, groupCode) {
+  ddSubGroup.innerHTML = '<option value="">Select Sub-Group</option>';
+  const allSubGroups = subGroupMap[groupCode] || {};
+  const validCodes = getValidSubGroupCodes(stationCode, groupCode);
+  const codes = Object.keys(allSubGroups).filter(c => validCodes.has(c));
+
+  if (codes.length === 0) {
+    const opt = document.createElement('option');
+    opt.value = ''; opt.textContent = 'No data available for this Station/Group'; opt.disabled = true;
+    ddSubGroup.appendChild(opt);
+    return;
+  }
+  codes.forEach(code => {
+    const opt = document.createElement('option');
+    opt.value = code; opt.textContent = allSubGroups[code];
+    ddSubGroup.appendChild(opt);
+  });
+}
+
+function populateEquipmentDropdown(stationCode, groupCode, subGroupCode) {
+  ddEquipment.innerHTML = '<option value="">Select Equipment</option>';
+  const allEquip = (equipmentMap[groupCode] && equipmentMap[groupCode][subGroupCode]) || {};
+  const validCodes = getValidEquipmentCodes(stationCode, groupCode, subGroupCode);
+  const codes = Object.keys(allEquip).filter(c => validCodes.has(c));
+
+  if (codes.length === 0) {
+    const opt = document.createElement('option');
+    opt.value = ''; opt.textContent = 'No data available'; opt.disabled = true;
+    ddEquipment.appendChild(opt);
+    return;
+  }
+  codes.forEach(code => {
+    const opt = document.createElement('option');
+    opt.value = code; opt.textContent = allEquip[code];
+    ddEquipment.appendChild(opt);
+  });
+}
+
+populateStationDropdown();
+populateGroupDropdown();
+
+ddStation.addEventListener('change', () => {
+  ddGroup.value = '';
+  ddSubGroup.innerHTML = '<option value="">Select Sub-Group</option>';
+  ddEquipment.innerHTML = '<option value="">Select Equipment</option>';
+  ddGroup.disabled = !ddStation.value;
+  ddSubGroup.disabled = true;
+  ddEquipment.disabled = true;
+  dropdownError.textContent = '';
+});
+
+ddGroup.addEventListener('change', () => {
+  ddSubGroup.innerHTML = '<option value="">Select Sub-Group</option>';
+  ddEquipment.innerHTML = '<option value="">Select Equipment</option>';
+  ddEquipment.disabled = true;
+
+  if (ddStation.value && ddGroup.value) {
+    populateSubGroupDropdown(ddStation.value, ddGroup.value);
+    ddSubGroup.disabled = false;
+  } else {
+    ddSubGroup.disabled = true;
+  }
+  dropdownError.textContent = '';
+});
+
+ddSubGroup.addEventListener('change', () => {
+  ddEquipment.innerHTML = '<option value="">Select Equipment</option>';
+  if (ddStation.value && ddGroup.value && ddSubGroup.value) {
+    populateEquipmentDropdown(ddStation.value, ddGroup.value, ddSubGroup.value);
+    ddEquipment.disabled = false;
+  } else {
+    ddEquipment.disabled = true;
+  }
+  dropdownError.textContent = '';
+});
+
+document.getElementById('btnGetFormByDropdown').addEventListener('click', () => {
+  const s = ddStation.value, g = ddGroup.value, sg = ddSubGroup.value, e = ddEquipment.value;
+  dropdownError.textContent = '';
+  if (!s || !g || !sg || !e) {
+    dropdownError.textContent = 'Please select all fields (Station, Group, Sub-Group, Equipment).';
+    return;
+  }
+  const assetId = s + g + sg + e;
+  if (!isValidAssetId(assetId)) {
+    dropdownError.textContent = 'Invalid combination. Asset Id not found in master list.';
+    return;
+  }
+  showForm(assetId);
+});
+
+assetIdInput.addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/\D/g,'').slice(0,9);
+  assetIdError.textContent = '';
+});
+
+document.getElementById('btnGetFormById').addEventListener('click', () => {
+  const id = assetIdInput.value.trim();
+  assetIdError.textContent = '';
+  if (!/^\d{9}$/.test(id)) {
+    assetIdError.textContent = 'Please enter a valid 9-digit Asset Id.';
+    return;
+  }
+  if (!isValidAssetId(id)) {
+    assetIdError.textContent = 'Asset Id not found in master list.';
+    return;
+  }
+  showForm(id);
+});
+
+/* ============================================================
+   QR SCANNER
+============================================================ */
+const btnScanQr = document.getElementById('btnScanQr');
+const qrReaderContainer = document.getElementById('qrReaderContainer');
+const qrVideo = document.getElementById('qrVideo');
+const qrCanvas = document.getElementById('qrCanvas');
+const qrCtx = qrCanvas.getContext('2d');
+const qrResult = document.getElementById('qrResult');
+const qrError = document.getElementById('qrError');
+let qrStream = null;
+let qrScanning = false;
+
+btnScanQr.addEventListener('click', startQrScan);
+document.getElementById('btnCancelScan').addEventListener('click', stopQrScan);
+
+async function startQrScan() {
+  qrError.textContent = '';
+  qrResult.textContent = '';
+
+  if (!window.isSecureContext) {
+    qrError.textContent = 'Camera requires a secure connection (HTTPS or localhost). Please open this page via https://';
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    qrError.textContent = 'Camera API not supported in this browser.';
+    return;
+  }
+
+  const constraintsList = [
+    { video: { facingMode: { exact: "environment" } } },
+    { video: { facingMode: "environment" } },
+    { video: true }
+  ];
+
+  let lastErr = null;
+  qrStream = null;
+  for (const constraints of constraintsList) {
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (qrStream) break;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+
+  if (!qrStream) {
+    let msg = 'Camera access denied or not available.';
+    if (lastErr && lastErr.name) {
+      if (lastErr.name === 'NotAllowedError') msg = 'Camera permission denied. Please allow camera access in browser settings.';
+      else if (lastErr.name === 'NotFoundError') msg = 'No camera found on this device.';
+      else if (lastErr.name === 'NotReadableError') msg = 'Camera is already in use by another app.';
+      else msg = 'Camera error: ' + lastErr.name;
+    }
+    qrError.textContent = msg;
+    return;
+  }
+
+  qrVideo.srcObject = qrStream;
+  qrVideo.setAttribute('playsinline', 'true');
+  qrVideo.muted = true;
+
+  try {
+    await qrVideo.play();
+  } catch (err) {
+    qrError.textContent = 'Unable to start camera preview. Please try again.';
+    stopQrScan();
+    return;
+  }
+
+  qrReaderContainer.style.display = 'block';
+  qrScanning = true;
+  requestAnimationFrame(scanLoop);
+}
+
+function stopQrScan() {
+  qrScanning = false;
+  if (qrStream) {
+    qrStream.getTracks().forEach(t => t.stop());
+    qrStream = null;
+  }
+  qrReaderContainer.style.display = 'none';
+}
+
+function scanLoop() {
+  if (!qrScanning) return;
+  if (qrVideo.readyState === qrVideo.HAVE_ENOUGH_DATA) {
+    qrCanvas.width = qrVideo.videoWidth;
+    qrCanvas.height = qrVideo.videoHeight;
+    qrCtx.drawImage(qrVideo, 0, 0, qrCanvas.width, qrCanvas.height);
+    const imageData = qrCtx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+    const code = jsQR(imageData.data, imageData.width, imageData.height);
+    if (code && code.data) {
+      handleQrResult(code.data);
+      return;
+    }
+  }
+  requestAnimationFrame(scanLoop);
+}
+
+function handleQrResult(text) {
+  const digitsOnly = text.replace(/\D/g, '');
+  const assetId = digitsOnly.slice(-9);
+  stopQrScan();
+  if (!/^\d{9}$/.test(assetId) || !isValidAssetId(assetId)) {
+    qrError.textContent = 'Scanned QR does not contain a valid Asset Id.';
+    return;
+  }
+  qrResult.textContent = 'QR scanned successfully!';
+  showForm(assetId);
+}
+
+/* ============================================================
+   SHOW FORM / SHOW ENTRY (PAGE NAVIGATION)
+============================================================ */
+function showForm(assetId) {
+  currentAssetId = assetId;
+  currentDecoded = decodeAssetId(assetId);
+
+  document.getElementById('infoAssetId').textContent = assetId;
+  document.getElementById('infoStation').textContent = currentDecoded.station;
+  document.getElementById('infoGroup').textContent = currentDecoded.group;
+  document.getElementById('infoSubGroup').textContent = currentDecoded.subGroup;
+  document.getElementById('infoEquipment').textContent = currentDecoded.equipment;
+
+  populateMaintenanceTypes(assetId);
+  document.getElementById('infoMaintenanceType').textContent =
+    typeSelect.options.length > 1 ? typeSelect.options[1].textContent : '-';
+
+  resetFormFields();
+  updateLockBanner();
+
+  entryPage.classList.remove('active');
+  formPage.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showEntry() {
+  formPage.classList.remove('active');
+  entryPage.classList.add('active');
+  qrResult.textContent = '';
+  qrError.textContent = '';
+  if (!lockMode) clearEntryPageSelections();
+  updateEntryLockBanner();
+  document.getElementById('submitStatus').textContent = '';
+  document.getElementById('submitStatus').className = '';
+  window.scrollTo(0,0);
+}
+
+document.getElementById('btnBack').addEventListener('click', showEntry);
+
+/* ============================================================
+   FORM FIELDS (Date, Type, Staff, Remarks)
+============================================================ */
+dateInput.addEventListener('change', () => { clearInvalid(dateInput); dateErr.textContent=''; });
+typeSelect.addEventListener('change', () => {
+  clearInvalid(typeSelect); typeErr.textContent='';
+  document.getElementById('infoMaintenanceType').textContent = typeSelect.value || '-';
+  const firstRemark = document.querySelector('.remarkText');
+  if (firstRemark && typeSelect.value) {
+    firstRemark.value = `${typeSelect.value} DONE`;
+    clearInvalid(firstRemark);
+    document.getElementById('remarksErr').textContent = '';
+  }
+});
+
+function getSelectedStaffValues() {
+  return Array.from(document.querySelectorAll('.staffSelect')).map(s => s.value).filter(v => v);
+}
+
+function renderStaffOptions(select) {
+  const currentVal = select.value;
+  const used = getSelectedStaffValues();
+  select.innerHTML = '<option value="">Select Staff</option>';
+  staffList.forEach(name => {
+    if (used.includes(name) && name !== currentVal) return;
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    if (name === currentVal) opt.selected = true;
+    select.appendChild(opt);
+  });
+}
+
+function refreshAllStaffOptions() {
+  document.querySelectorAll('.staffSelect').forEach(renderStaffOptions);
+}
+
+function updateStaffDeleteVisibility() {
+  const rows = document.querySelectorAll('.staffRow');
+  rows.forEach(r => {
+    const btn = r.querySelector('.delBtn');
+    btn.style.display = rows.length > 1 ? 'inline-block' : 'none';
+  });
+}
+
+function addStaffRow(presetValue) {
+  const row = document.createElement('div');
+  row.className = 'staffRow';
+
+  const select = document.createElement('select');
+  select.className = 'staffSelect';
+  select.addEventListener('change', () => {
+    clearInvalid(select);
+    staffErr.textContent = '';
+    refreshAllStaffOptions();
+  });
+
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'delBtn';
+  delBtn.textContent = '🗑';
+  delBtn.setAttribute('aria-label', 'Delete');
+  delBtn.title = 'Delete';
+  delBtn.addEventListener('click', () => {
+    row.remove();
+    refreshAllStaffOptions();
+    updateStaffDeleteVisibility();
+  });
+
+  row.appendChild(select);
+  row.appendChild(delBtn);
+  attendedByContainer.appendChild(row);
+
+  renderStaffOptions(select);
+  if (presetValue) select.value = presetValue;
+  updateStaffDeleteVisibility();
+}
+
+document.getElementById('btnAddStaff').addEventListener('click', () => addStaffRow());
+
+function addRemarkRow(prefill = '', readonly = false) {
+  const rows = document.querySelectorAll('.remarkRow');
+  if (rows.length >= 2) return;
+
+  const row = document.createElement('div');
+  row.className = 'remarkRow';
+
+  const textarea = document.createElement('textarea');
+  textarea.className = 'remarkText';
+  textarea.value = prefill;
+
+  if (readonly) {
+    textarea.readOnly = true;
+    textarea.rows = 2;
+    textarea.classList.add('readonlyRemark');
+  } else {
+    textarea.rows = 7;
+    textarea.classList.add('addedRemark');
+    textarea.addEventListener('input', () => {
+      clearInvalid(textarea);
+      remarksErr.textContent = '';
+    });
+  }
+
+  row.appendChild(textarea);
+
+  if (rows.length >= 1) {
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'delBtn';
+    delBtn.textContent = '🗑';
+    delBtn.setAttribute('aria-label', 'Delete');
+    delBtn.title = 'Delete';
+    delBtn.addEventListener('click', () => {
+      row.remove();
+      updateRemarkAddVisibility();
+    });
+    row.appendChild(delBtn);
+  }
+
+  remarksContainer.appendChild(row);
+  updateRemarkAddVisibility();
+}
+
+function updateRemarkAddVisibility() {
+  const rows = document.querySelectorAll('.remarkRow');
+  btnAddRemark.style.display = rows.length >= 2 ? 'none' : 'inline-block';
+}
+
+btnAddRemark.addEventListener('click', () => addRemarkRow(''));
+
+function resetFormFields(forceBlank) {
+  dateErr.textContent = ''; typeErr.textContent = ''; staffErr.textContent = ''; remarksErr.textContent = '';
+  clearInvalid(dateInput); clearInvalid(typeSelect);
+
+  const useSaved = !forceBlank && lockMode && savedFormState;
+
+  if (useSaved) {
+    dateInput.value = savedFormState.date || '';
+    typeSelect.value = savedFormState.type || '';
+    document.getElementById('infoMaintenanceType').textContent = typeSelect.value || '-';
+
+    attendedByContainer.innerHTML = '';
+    if (savedFormState.staff.length === 0) {
+      addStaffRow();
+    } else {
+      savedFormState.staff.forEach(name => addStaffRow(name));
+    }
+
+    remarksContainer.innerHTML = '';
+    if (savedFormState.remarks.length === 0) {
+      addRemarkRow('', true);
+    } else {
+      savedFormState.remarks.forEach((text, idx) => addRemarkRow(text, idx === 0));
+    }
+  } else {
+    dateInput.value = '';
+    typeSelect.value = '';
+    document.getElementById('infoMaintenanceType').textContent =
+      typeSelect.options.length > 1 ? typeSelect.options[1].textContent : '-';
+
+    attendedByContainer.innerHTML = '';
+    addStaffRow();
+
+    remarksContainer.innerHTML = '';
+    addRemarkRow('', true);
+  }
+
+  document.getElementById('formError').textContent = '';
+  document.getElementById('submitStatus').textContent = '';
+  document.getElementById('submitStatus').className = '';
+}
+
+/* ============================================================
+   SUBMIT HANDLER
+============================================================ */
+document.getElementById('btnSubmit').addEventListener('click', async () => {
+  const formError = document.getElementById('formError');
+  const submitStatus = document.getElementById('submitStatus');
+  formError.textContent = '';
+  submitStatus.textContent = '';
+  submitStatus.className = '';
+  dateErr.textContent = ''; typeErr.textContent = ''; staffErr.textContent = ''; remarksErr.textContent = '';
+  clearInvalid(dateInput); clearInvalid(typeSelect);
+
+  let hasError = false;
+
+  if (!dateInput.value) {
+    dateErr.textContent = 'Date Of Maintenance is required.';
+    markInvalid(dateInput);
+    hasError = true;
+  }
+
+  if (!typeSelect.value) {
+    typeErr.textContent = 'Type Of Maintenance is required.';
+    markInvalid(typeSelect);
+    hasError = true;
+  }
+
+  const staffSelects = Array.from(document.querySelectorAll('.staffSelect'));
+  let staffBlank = false;
+  staffSelects.forEach(s => {
+    if (!s.value) { markInvalid(s); staffBlank = true; }
+    else clearInvalid(s);
+  });
+  if (staffSelects.length === 0 || staffBlank) {
+    staffErr.textContent = 'Attended By: at least one staff required and no box can be left blank.';
+    hasError = true;
+  }
+
+  const remarkTextareas = Array.from(document.querySelectorAll('.remarkText'));
+  let remarkBlank = false;
+  remarkTextareas.forEach(t => {
+    if (!t.value.trim()) { markInvalid(t); remarkBlank = true; }
+    else clearInvalid(t);
+  });
+  if (remarkTextareas.length === 0 || remarkBlank) {
+    remarksErr.textContent = 'Remarks cannot be blank.';
+    hasError = true;
+  }
+
+  if (hasError) {
+    formError.textContent = 'Please fix the highlighted fields before submitting.';
+    return;
+  }
+
+  const attendedBy = staffSelects.map(s => s.value);
+  const remarks = remarkTextareas.map(t => t.value.trim());
+
+const btnSubmit = document.getElementById('btnSubmit');
+  btnSubmit.disabled = true;
+  submitStatus.textContent = 'Submitting...';
+  submitStatus.className = 'loading';
+ 
+const timeStamp = getCurrentstamp();
+
+  try {
+    const response = await fetch(CONFIG.WORKER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        target: "Maintenance_Log",
+        data: {
+        assetIdNo: currentAssetId,
+        dateOfMaint: toDDMMYY(dateInput.value),
+        typeOfMaint: typeSelect.value,
+        attendedByStaff : attendedBy.join(', '),
+        cheksheet:'',
+        remark: remarks.join('  |  '),
+        nameOfEntry: '[ submit ] '+ loggedInUser + '; ' + loggedInLevel + '; ' + timeStamp,
+        }
+      })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      submitStatus.className = 'ok';
+      submitStatus.textContent = '✅ Data submitted successfully!';
+
+      if (lockMode) savedFormState = captureFormState();
+
+      setTimeout(() => { showEntry(); }, 1400);
+    } else {
+      submitStatus.className = 'err';
+      submitStatus.textContent = '❌ Error: ' + result.error;
+    }
+  } catch (err) {
+    submitStatus.className = 'err';
+    submitStatus.textContent = '❌ Submission failed. Please try again.';
+    console.error(err);
+  } finally {
+    btnSubmit.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
