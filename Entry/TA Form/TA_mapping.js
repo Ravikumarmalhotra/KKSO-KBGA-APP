@@ -135,7 +135,7 @@ const currentYear = new Date().getFullYear();
 const TAMonths = buildTAMonthsForYears([currentYear - 1, currentYear]);
 
 // Optional: Previous month ki sheet name (January mein automatically December-<prevYear> dega)
-function getPreviousTAMonth() {
+function getCurrentTAMonth() {
   const d = new Date();
   d.setDate(1);
   d.setMonth(d.getMonth() - 1);
