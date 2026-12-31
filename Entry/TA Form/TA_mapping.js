@@ -123,16 +123,35 @@ const MONTH_NAMES_FULL = [
 // Users whose Object-of-Journey should NOT get "BOOKED BY SSE/M/KKSO" auto-appended
 const TAObjectSuffixExcludedUsers = ["NARENDRA_EKKA", "RAJA_MANDAL"];
 
-// Generates e.g. "January-2026" ... "December-2026" for the CURRENT year
-function buildTAMonthsForYear(year) {
-  return MONTH_NAMES_FULL.map(m => `${m}-${year}`);
+// Multiple years ke sheet names (e.g. previous year + current year)
+function buildTAMonthsForYears(years) {
+  return years.flatMap(year => buildTAMonthsForYear(year));
 }
 
-// List used in View page dropdown (12 months of current year)
-const TAMonths = buildTAMonthsForYear(new Date().getFullYear());
+const currentYear = new Date().getFullYear();
 
-// Returns current month's sheet name, e.g. "June-2026"
-function getCurrentTAMonth() {
+// View page dropdown ke liye: Previous year + Current year (24 months)
+// Agar latest year pehle chahiye to [currentYear, currentYear - 1] kar dein
+const TAMonths = buildTAMonthsForYears([currentYear - 1, currentYear]);
+
+// Optional: Previous month ki sheet name (January mein automatically December-<prevYear> dega)
+function getPreviousTAMonth() {
   const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() - 1);
   return `${MONTH_NAMES_FULL[d.getMonth()]}-${d.getFullYear()}`;
 }
+
+// Generates e.g. "January-2026" ... "December-2026" for the CURRENT year
+//function buildTAMonthsForYear(year) {
+//  return MONTH_NAMES_FULL.map(m => `${m}-${year}`);
+//}
+
+// List used in View page dropdown (12 months of current year)
+//const TAMonths = buildTAMonthsForYear(new Date().getFullYear());
+
+// Returns current month's sheet name, e.g. "June-2026"
+//function getCurrentTAMonth() {
+  //const d = new Date();
+ // return `${MONTH_NAMES_FULL[d.getMonth()]}-${d.getFullYear()}`;
+//}
