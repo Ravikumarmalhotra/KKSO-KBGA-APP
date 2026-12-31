@@ -128,33 +128,15 @@ function buildTAMonthsForYear(year) {
   return MONTH_NAMES_FULL.map(m => `${m}-${year}`);
 }
 
-// Helper: multiple years ke months merge karne ke liye
-function buildTAMonthsForYears(years) {
-  return years.flatMap(year => buildTAMonthsForYear(year));
-}
-
 const currentYear = new Date().getFullYear();
 
-// View page dropdown ke liye: Previous year + Current year (24 months)
-// Agar latest year pehle chahiye to [currentYear, currentYear - 1] kar dein
-const TAMonths = buildTAMonthsForYears([currentYear - 1, currentYear]);
+// Previous year + Current year (24 months)
+const TAMonths = [
+  ...buildTAMonthsForYear(currentYear - 1),
+  ...buildTAMonthsForYear(currentYear)
+];
 
-// Current month's sheet name (e.g. "January-2027")
 function getCurrentTAMonth() {
   const d = new Date();
   return `${MONTH_NAMES_FULL[d.getMonth()]}-${d.getFullYear()}`;
 }
-
-// Generates e.g. "January-2026" ... "December-2026" for the CURRENT year
-//function buildTAMonthsForYear(year) {
-//  return MONTH_NAMES_FULL.map(m => `${m}-${year}`);
-//}
-
-// List used in View page dropdown (12 months of current year)
-//const TAMonths = buildTAMonthsForYear(new Date().getFullYear());
-
-// Returns current month's sheet name, e.g. "June-2026"
-//function getCurrentTAMonth() {
-  //const d = new Date();
- // return `${MONTH_NAMES_FULL[d.getMonth()]}-${d.getFullYear()}`;
-//}
