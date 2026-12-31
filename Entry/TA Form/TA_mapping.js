@@ -123,7 +123,12 @@ const MONTH_NAMES_FULL = [
 // Users whose Object-of-Journey should NOT get "BOOKED BY SSE/M/KKSO" auto-appended
 const TAObjectSuffixExcludedUsers = ["NARENDRA_EKKA", "RAJA_MANDAL"];
 
-// Multiple years ke sheet names (e.g. previous year + current year)
+// Single year ke 12 months (e.g. "January-2026" ... "December-2026")
+function buildTAMonthsForYear(year) {
+  return MONTH_NAMES_FULL.map(m => `${m}-${year}`);
+}
+
+// Helper: multiple years ke months merge karne ke liye
 function buildTAMonthsForYears(years) {
   return years.flatMap(year => buildTAMonthsForYear(year));
 }
@@ -134,11 +139,9 @@ const currentYear = new Date().getFullYear();
 // Agar latest year pehle chahiye to [currentYear, currentYear - 1] kar dein
 const TAMonths = buildTAMonthsForYears([currentYear - 1, currentYear]);
 
-// Optional: Previous month ki sheet name (January mein automatically December-<prevYear> dega)
+// Current month's sheet name (e.g. "January-2027")
 function getCurrentTAMonth() {
   const d = new Date();
-  d.setDate(1);
-  d.setMonth(d.getMonth() - 1);
   return `${MONTH_NAMES_FULL[d.getMonth()]}-${d.getFullYear()}`;
 }
 
