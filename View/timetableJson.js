@@ -22,7 +22,7 @@
  overrides (विशेष तारीख़ / छुट्टी): "YYYY-MM-DD": "SCHEDULE_NAME" या null.
    उदाहरण: {"2026-01-26": null}  = उस तारीख़ को सेवा बंद.
  ═══════════════════════════════════════════════════════════════════ -->
-{
+const timetableJson = {
  "meta": {
  "defaultHeadwaySec": 1500,
  "maxHeadwaySec": 3600,
