@@ -19,7 +19,7 @@
  ★ Start station = पहला active स्टेशन, End station = आख़िरी active स्टेशन (अपने-आप).
    Mid station = बाक़ी सभी active स्टेशन.
  ═══════════════════════════════════════════════════════════════════ -->
-{
+const stationsJson = {
  "line": "Orange Line",
  "defaultStation": "KKSO",
  "defaultDwellSec": 20,
