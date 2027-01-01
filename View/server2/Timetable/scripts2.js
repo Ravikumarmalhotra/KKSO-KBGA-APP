@@ -495,11 +495,10 @@ async function init(){
  if(a.ok && b.ok){ st = await a.json(); tt = normalizeTT(await b.json()); }
  }catch(e){ st=null; tt=null; }
  if(!st || !tt || !Array.isArray(st.stations)){
- st = JSON.parse($('stationsJson').textContent);
- tt = normalizeTT(JSON.parse($('timetableJson').textContent));
+  const stEl = $('stationsJson');
+  const ttEl = $('timetableJson');
+  st = (typeof stationsJson !== 'undefined') ? stationsJson : (stEl ? JSON.parse(stEl.textContent) : null);
+  const ttRaw = (typeof timetableJson !== 'undefined') ? timetableJson : (ttEl ? JSON.parse(ttEl.textContent) : null);
+  tt = normalizeTT(ttRaw);
  }
- ST=st; TT=tt;
- prepare(); fillSelect(); buildMap(); tick();
- setInterval(tick,1000);   // ★ स्क्रीन हर 1000 ms (1 सेकंड) में ताज़ा होती है
-}
 init();
