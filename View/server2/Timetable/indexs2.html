@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kolkata Metro – Orange Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles2.css">
+</head>
+<body>
+<div class="wrap">
+ <div class="glass controls">
+ <label for="stationSel">📍 Select Station</label>
+ <select id="stationSel"></select>
+ </div>
+ <div class="grid">
+ <section>
+ <div class="card dirUP" id="cardUP"></div>
+ <div class="card dirDN" id="cardDN"></div>
+ </section>
+ <section>
+ <div class="card mapcard">
+ <h3><i class="live"></i>Orange Line Map · Live</h3>
+ <svg id="map" viewBox="0 0 480 760"></svg>
+ <div class="legend">
+ <span><svg width="22" height="22" viewBox="-12 -13 24 26"><polygon points="0,-12 9,9 0,4 -9,9" fill="#c653ff" stroke="#fff" stroke-width="1.5"/></svg> UP train (↑ <span id="lgUP">Beleghata</span> towards)</span>
+ <span><svg width="22" height="22" viewBox="-12 -13 24 26"><polygon points="0,12 9,-9 0,-4 -9,-9" fill="#2bb8ff" stroke="#fff" stroke-width="1.5"/></svg> DN train (↓ <span id="lgDN">Kavi Subhash</span> towards)</span>
+ <span><i class="sw" style="background:#ffe500;border:2px solid #fff"></i> Interchange</span>
+ <span><i class="sw" style="background:transparent;border:2px dashed #7f8fb3"></i> Proposed</span>
+ <span>⭕ Dotted ring = selected station</span>
+ </div>
+ <div class="running" id="runList"></div>
+ </div>
+ </section>
+ </div>
+</div>
+<footer>© Created by <span>SSE/M/KKSO</span></footer>
+  <script src="scripts2.js"></script>
+</body>
+</html>
