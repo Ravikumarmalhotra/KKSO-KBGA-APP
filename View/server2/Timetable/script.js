@@ -1,4 +1,4 @@
-/* ================= helpers ================= */
+/* ================= helpers ================== */
 const $ = id => document.getElementById(id);
 const dirs = ['UP','DN'];
 const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];   // दिन के नाम (week के keys यही हैं)
