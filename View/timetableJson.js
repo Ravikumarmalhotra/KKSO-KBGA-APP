@@ -1,3 +1,27 @@
+<!-- ═══════════════════════════════════════════════════════════════════
+ ★ बदलाव-बिंदु #2 : TIMETABLE JSON  (दिन-वार समय-सारणी)
+ ───────────────────────────────────────────────────────────────────
+ ★ समय का नियम (बहुत ज़रूरी):
+   • Start station (UP में KKSO, DN में KBGA) का समय = DEPARTURE समय.
+   • Mid stations = (सभी active स्टेशन) − (start) − (end).
+     इनका दिया समय = ARRIVAL समय.
+     Card में दिखने वाला Departure अपने-आप = Arrival + dwell (20 सेकंड) बनता है.
+   • End station (UP में KBGA, DN में KKSO) का समय timetable में नहीं देना है,
+     वह opposite दिशा की अगली train से जोड़ी बनाकर अपने-आप निकलता है.
+   • हर column एक ही train है: सभी स्टेशनों में एक ही index = एक ही train.
+
+ meta:
+   defaultHeadwaySec  : अगली train का समय न मिले तो अंतर (1500 = 25 मिनट)
+   maxHeadwaySec      : countdown के रंग/bar के लिए अधिकतम अंतर (3600 = 1 घंटा)
+   minTerminalLegSec  : आख़िरी mid स्टॉप से end स्टेशन पहुँचकर वापसी train पकड़ने का न्यूनतम समय
+   maxLastLegSec      : आख़िरी mid स्टॉप से end स्टेशन पहुँचने का अधिकतम समय
+   defaultLastLegSec  : वापसी की जोड़ी न मिले तो end स्टेशन पहुँचने का समय
+
+ week (दिन के हिसाब से): हर दिन के आगे schedule का नाम. null = उस दिन सेवा नहीं.
+   ➜ शनिवार की अलग समय-सारणी हो तो schedules में "SATURDAY" बनाएँ और "SAT":"SATURDAY" करें.
+ overrides (विशेष तारीख़ / छुट्टी): "YYYY-MM-DD": "SCHEDULE_NAME" या null.
+   उदाहरण: {"2026-01-26": null}  = उस तारीख़ को सेवा बंद.
+ ═══════════════════════════════════════════════════════════════════ -->
 {
  "meta": {
  "defaultHeadwaySec": 1500,
